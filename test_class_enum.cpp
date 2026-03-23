@@ -1,10 +1,11 @@
-#include "enum_flags.hpp"
 #include <cassert>
 #include <iostream>
 
+#include "enum_flags.hpp"
+
 // Test 3: Enum inside a class
 class MyClass {
-public:
+ public:
   enum ClassFlags {
     None = 0,
     Enabled = 1 << 0,
@@ -17,44 +18,29 @@ public:
 enum_flags::enable_flag_ops flag_enable(MyClass::ClassFlags);
 
 class Widget {
-private:
+ private:
   MyClass::ClassFlags state_ = MyClass::ClassFlags::None;
 
-public:
-  void set_enabled(bool enabled) {
-    enum_flags::set_assign(state_, MyClass::ClassFlags::Enabled, enabled);
-  }
+ public:
+  void set_enabled(bool enabled) { enum_flags::set_assign(state_, MyClass::ClassFlags::Enabled, enabled); }
 
-  bool is_enabled() const {
-    return enum_flags::test(state_, MyClass::ClassFlags::Enabled);
-  }
+  bool is_enabled() const { return enum_flags::test(state_, MyClass::ClassFlags::Enabled); }
 
-  void set_visible(bool visible) {
-    enum_flags::set_assign(state_, MyClass::ClassFlags::Visible, visible);
-  }
+  void set_visible(bool visible) { enum_flags::set_assign(state_, MyClass::ClassFlags::Visible, visible); }
 
-  bool is_visible() const {
-    return enum_flags::test(state_, MyClass::ClassFlags::Visible);
-  }
+  bool is_visible() const { return enum_flags::test(state_, MyClass::ClassFlags::Visible); }
 
-  void set_focused(bool focused) {
-    enum_flags::set_assign(state_, MyClass::ClassFlags::Focused, focused);
-  }
+  void set_focused(bool focused) { enum_flags::set_assign(state_, MyClass::ClassFlags::Focused, focused); }
 
-  bool is_focused() const {
-    return enum_flags::test(state_, MyClass::ClassFlags::Focused);
-  }
+  bool is_focused() const { return enum_flags::test(state_, MyClass::ClassFlags::Focused); }
 
-  void toggle_visibility() {
-    enum_flags::toggle_assign(state_, MyClass::ClassFlags::Visible);
-  }
+  void toggle_visibility() { enum_flags::toggle_assign(state_, MyClass::ClassFlags::Visible); }
 
   bool has_any_state() const { return enum_flags::any(state_); }
 
   bool has_all_states() const {
-    return enum_flags::all(state_, MyClass::ClassFlags::Enabled |
-                                       MyClass::ClassFlags::Visible |
-                                       MyClass::ClassFlags::Focused);
+    return enum_flags::all(state_,
+                           MyClass::ClassFlags::Enabled | MyClass::ClassFlags::Visible | MyClass::ClassFlags::Focused);
   }
 
   int state_count() const { return enum_flags::count(state_); }
@@ -88,10 +74,8 @@ void test_class_enum() {
   // Test query operations
   assert(enum_flags::any(state));
   assert(!enum_flags::none(state));
-  assert(enum_flags::all(state, MyClass::ClassFlags::Enabled |
-                                    MyClass::ClassFlags::Focused));
-  assert(!enum_flags::all(state, MyClass::ClassFlags::Enabled |
-                                     MyClass::ClassFlags::Visible));
+  assert(enum_flags::all(state, MyClass::ClassFlags::Enabled | MyClass::ClassFlags::Focused));
+  assert(!enum_flags::all(state, MyClass::ClassFlags::Enabled | MyClass::ClassFlags::Visible));
   assert(enum_flags::count(state) == 2);
 
   // Test with Widget class
@@ -110,6 +94,7 @@ void test_class_enum() {
   assert(widget.state_count() == 1);
 
   widget.set_focused(true);
+  widget.set_visible(true);
   assert(widget.has_all_states());
 
   std::cout << "Class enum tests passed!" << std::endl;

@@ -1,9 +1,15 @@
-#include "enum_flags.hpp"
 #include <cassert>
 #include <iostream>
 
+#include "enum_flags.hpp"
+
 // Test 1: Basic enum without any namespace or class
-enum BasicFlags { None = 0, Flag1 = 1 << 0, Flag2 = 1 << 1, Flag3 = 1 << 2 };
+enum BasicFlags {
+  None = 0,
+  Flag1 = 1 << 0,
+  Flag2 = 1 << 1,
+  Flag3 = 1 << 2
+};
 
 // Enable flag operations for BasicFlags
 enum_flags::enable_flag_ops flag_enable(BasicFlags);

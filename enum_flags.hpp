@@ -106,7 +106,7 @@ template <typename E>
 constexpr int count(E value) noexcept {
   flag_check<E>::assert_valid();
   auto v = to_underlying(value);
-#ifdef ENUM_FLAGS_HAS_CONCEPTS
+#ifdef ENUM_FLAGS_HAS_BIT
   return std::popcount(static_cast<std::make_unsigned_t<decltype(v)>>(v));
 #else
   int n = 0;

@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx_standard: ["17", "20"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure, build, test
+        run: |
+          cmake -S . -B build \
+            -DENUM_FLAGS_BUILD_TESTS=ON \
+            -DENUM_FLAGS_TEST_CXX_STANDARD=${{ matrix.cxx_standard }}
+          cmake --build build
+          ctest --test-dir build --output-on-failure

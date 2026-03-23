@@ -1,6 +1,7 @@
-#include "enum_flags.hpp"
 #include <cassert>
 #include <iostream>
+
+#include "enum_flags.hpp"
 
 // Test 2: Enum inside a namespace
 namespace MyNamespace {
@@ -10,7 +11,7 @@ enum NamespaceFlags {
   Write = 1 << 1,
   Execute = 1 << 2
 };
-}
+}  // namespace MyNamespace
 
 // Enable flag operations for NamespaceFlags
 enum_flags::enable_flag_ops flag_enable(MyNamespace::NamespaceFlags);
@@ -45,8 +46,7 @@ void test_namespace_enum() {
   // Test query operations
   assert(enum_flags::any(perms));
   assert(!enum_flags::none(perms));
-  assert(
-      enum_flags::all(perms, NamespaceFlags::Read | NamespaceFlags::Execute));
+  assert(enum_flags::all(perms, NamespaceFlags::Read | NamespaceFlags::Execute));
   assert(!enum_flags::all(perms, NamespaceFlags::Read | NamespaceFlags::Write));
   assert(enum_flags::count(perms) == 2);
 
