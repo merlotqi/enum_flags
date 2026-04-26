@@ -16,7 +16,7 @@ set(ENUM_FLAGS_TEST_CXX_STANDARD
 
 if(ENUM_FLAGS_BUILD_TESTS)
   enable_testing()
-  foreach(_name IN ITEMS test_basic_enum test_namespace_enum test_class_enum)
+  foreach(_name IN ITEMS test_basic_enum test_namespace_enum test_class_enum test_nested_namespace)
     add_executable(${_name} ${_name}.cpp)
     target_link_libraries(${_name} PRIVATE enum_flags)
     set_target_properties(

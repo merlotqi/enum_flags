@@ -136,8 +136,6 @@ constexpr E& toggle_assign(E& value, E flag) noexcept {
   return value;
 }
 
-}  // namespace enum_flags
-
 #ifdef ENUM_FLAGS_HAS_CONCEPTS
 #define ENUM_FLAGS_CONSTRAINT(E) enum_flags::FlagEnum E
 #else
@@ -180,3 +178,15 @@ constexpr E& operator^=(E& lhs, E rhs) noexcept {
 }
 
 #undef ENUM_FLAGS_CONSTRAINT
+
+}  // namespace enum_flags
+
+// Bring operators into global namespace via using-declarations
+// This enables ADL to find operators when enum is in user's namespace
+using enum_flags::operator|;
+using enum_flags::operator&;
+using enum_flags::operator^;
+using enum_flags::operator~;
+using enum_flags::operator|=;
+using enum_flags::operator&=;
+using enum_flags::operator^=;
