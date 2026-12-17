@@ -11,10 +11,11 @@ enum NamespaceFlags {
   Write = 1 << 1,
   Execute = 1 << 2
 };
-}  // namespace MyNamespace
 
-// Enable flag operations for NamespaceFlags
-enum_flags::enable_flag_ops flag_enable(MyNamespace::NamespaceFlags);
+// Enable flag operations for NamespaceFlags.
+// The opt-in must live in the enum's associated namespace so ADL can find it.
+enum_flags::enable_flag_ops flag_enable(NamespaceFlags);
+}  // namespace MyNamespace
 
 void test_namespace_enum() {
   std::cout << "Testing namespace enum..." << std::endl;

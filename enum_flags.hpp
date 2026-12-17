@@ -9,7 +9,7 @@
 #endif
 #endif
 
-#if defined(__cpp_lib_int_pow2) && __cpp_lib_int_pow2 >= 202002L
+#if defined(__cpp_lib_bitops) && __cpp_lib_bitops >= 201902L
 #include <bit>
 #define ENUM_FLAGS_HAS_BIT 1
 #endif
@@ -22,8 +22,11 @@ namespace enum_flags {
 
 struct enable_flag_ops {};
 
+// Opt-in switch: users must provide `enable_flag_ops flag_enable(MyEnum)`
+// in an associated namespace. The deleted primary template makes the
+// SFINAE probe below fail when no such overload exists.
 template <typename E>
-enable_flag_ops flag_enable(E);
+enable_flag_ops flag_enable(E) = delete;
 
 namespace detail {
 
@@ -44,7 +47,8 @@ concept FlagEnum = is_enabled_v<E>;
 #endif
 
 template <typename E>
-constexpr std::underlying_type_t<E> to_underlying(E e) noexcept {
+constexpr auto to_underlying(E e) noexcept {
+  static_assert(std::is_enum_v<E>, "enum_flags: E must be an enum type");
   return static_cast<std::underlying_type_t<E>>(e);
 }
 
@@ -105,13 +109,14 @@ constexpr bool all(E value, E mask) noexcept {
 template <typename E>
 constexpr int count(E value) noexcept {
   flag_check<E>::assert_valid();
-  auto v = to_underlying(value);
+  using U = std::make_unsigned_t<std::underlying_type_t<E>>;
+  auto v = static_cast<U>(to_underlying(value));
 #ifdef ENUM_FLAGS_HAS_BIT
-  return std::popcount(static_cast<std::make_unsigned_t<decltype(v)>>(v));
+  return static_cast<int>(std::popcount(v));
 #else
   int n = 0;
   while (v) {
-    v &= (v - 1);
+    v &= static_cast<U>(v - 1);
     ++n;
   }
   return n;
@@ -181,8 +186,6 @@ constexpr E& operator^=(E& lhs, E rhs) noexcept {
 
 }  // namespace enum_flags
 
-// Bring operators into global namespace via using-declarations
-// This enables ADL to find operators when enum is in user's namespace
 using enum_flags::operator|;
 using enum_flags::operator&;
 using enum_flags::operator^;
@@ -190,3 +193,6 @@ using enum_flags::operator~;
 using enum_flags::operator|=;
 using enum_flags::operator&=;
 using enum_flags::operator^=;
+
+#undef ENUM_FLAGS_HAS_BIT
+#undef ENUM_FLAGS_HAS_CONCEPTS

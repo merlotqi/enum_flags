@@ -12,11 +12,12 @@ enum NestedFlags {
   Flag2 = 1 << 1,
   Flag3 = 1 << 2
 };
+
+// Enable flag operations for NestedFlags.
+// The opt-in must live in the enum's associated namespace so ADL can find it.
+enum_flags::enable_flag_ops flag_enable(NestedFlags);
 }  // namespace Inner
 }  // namespace Outer
-
-// Enable flag operations for NestedFlags
-enum_flags::enable_flag_ops flag_enable(Outer::Inner::NestedFlags);
 
 // Another namespace to test cross-namespace usage
 namespace AnotherNamespace {

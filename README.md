@@ -27,6 +27,8 @@ enum class MyFlags {
 enum_flags::enable_flag_ops flag_enable(MyFlags);
 ```
 
+> **Important:** `flag_enable` must be declared in the **same namespace as the enum** (its associated namespace) so ADL can find it. A global enum can be enabled at global scope, but an enum declared inside `namespace foo` must be enabled inside `namespace foo` too. Declaring it in the wrong scope makes flag operations silently unavailable.
+
 ### Basic Usage
 
 ```cpp
@@ -44,19 +46,19 @@ enum_flags::enable_flag_ops flag_enable(Permissions);
 int main() {
     // Combine flags using bitwise OR
     auto perms = Permissions::Read | Permissions::Write;
-    
+
     // Test if a flag is set
     bool has_read = enum_flags::test(perms, Permissions::Read);
-    
+
     // Set a flag
     perms = enum_flags::set_flag(perms, Permissions::Execute);
-    
+
     // Clear a flag
     perms = enum_flags::clear_flag(perms, Permissions::Write);
-    
+
     // Toggle a flag
     perms = enum_flags::toggle_flag(perms, Permissions::Read);
-    
+
     return 0;
 }
 ```
@@ -181,20 +183,20 @@ enum_flags::enable_flag_ops flag_enable(WidgetState);
 
 class Widget {
     WidgetState state_ = WidgetState::None;
-    
+
 public:
     void set_enabled(bool enabled) {
         enum_flags::set_assign(state_, WidgetState::Enabled, enabled);
     }
-    
+
     bool is_enabled() const {
         return enum_flags::test(state_, WidgetState::Enabled);
     }
-    
+
     void set_visible(bool visible) {
         enum_flags::set_assign(state_, WidgetState::Visible, visible);
     }
-    
+
     bool is_visible() const {
         return enum_flags::test(state_, WidgetState::Visible);
     }
